@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SmartAttend AI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-page="{{ active_page }}">
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="{{ url_for('home_page') }}">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="12" cy="10" r="2.75" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M8.5 16.5c.9-1.6 2.1-2.3 3.5-2.3s2.6.7 3.5 2.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span>SmartAttend AI</span>
+      </a>
+
+      <div class="nav-right">
+        <div id="nav-status-pill" class="status-pill status-{{ camera.status | lower }}" aria-live="polite">
+          <span class="status-dot"></span>
+          <span class="status-text">
+            {% if camera.status in ('Running', 'Starting') %}
+              {{ camera.status }} · {{ 'Registration (' ~ camera.target ~ ')' if camera.mode == 'register' and camera.target else 'Face Recognition' }}
+            {% else %}
+              {{ camera.status }}
+            {% endif %}
+          </span>
+        </div>
+
+        <button id="nav-toggle" class="hamburger" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+
+      <nav id="nav-menu" class="nav-links" aria-label="Main navigation">
+        <a href="{{ url_for('home_page') }}" class="nav-link {% if active_page == 'home' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('attendance_page') }}" class="nav-link {% if active_page == 'attendance' %}active{% endif %}">Attendance</a>
+        <a href="{{ url_for('register_page') }}" class="nav-link {% if active_page == 'register' %}active{% endif %}">Register</a>
+        <a href="{{ url_for('reports_page') }}" class="nav-link {% if active_page == 'reports' %}active{% endif %}">Reports</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">SmartAttend AI · Built by Ganesh K</div>
+      <a class="footer-link" href="https://github.com/kganesh2k08-web" target="_blank" rel="noopener noreferrer">
+        github.com/kganesh2k08-web
+      </a>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

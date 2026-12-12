@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}SmartAttend AI · Reports{% endblock %}
+
+{% block content %}
+<div class="page-head fade-in">
+  <div>
+    <h1>Attendance Reports</h1>
+    <p class="page-sub">Filter historical attendance, view per-person summary, and download CSV.</p>
+  </div>
+  <a
+    id="csv-download-btn"
+    class="btn btn-primary"
+    href="{{ url_for('api_reports_export', start=reports.start, end=reports.end, names=selected_names) }}"
+  >
+    Download CSV
+  </a>
+</div>
+
+<section class="card filter-card fade-in">
+  <div class="filters-grid">
+    <div class="filter-field">
+      <label class="field-label" for="filter-start">From</label>
+      <input id="filter-start" class="text-input" type="date" value="{{ reports.start }}">
+    </div>
+    <div class="filter-field">
+      <label class="field-label" for="filter-end">To</label>
+      <input id="filter-end" class="text-input" type="date" value="{{ reports.end }}">
+    </div>
+    <div class="filter-field filter-names-wrap">
+      <div class="filter-label-row">
+        <span class="field-label">Filter by Name</span>
+        <button id="clear-names-btn" class="link-btn" type="button">Clear</button>
+      </div>
+      <div id="filter-names-list" class="name-pills" role="group" aria-label="Filter by name">
+        {% if not reports.users %}
+          <span class="helper-note">No registered people yet.</span>
+        {% else %}
+          {% for name in reports.users %}
+          <label class="name-chip">
+            <input type="checkbox" value="{{ name }}" {% if name in selected_names %}checked{% endif %}>
+            <span>{{ name }}</span>
+          </label>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="card fade-in">
+  <div class="card-header">
+    <h2>Filtered Records</h2>
+    <span id="reports-records-count" class="count-chip">{{ reports.shown | length }}</span>
+  </div>
+  <div id="reports-records-empty" class="empty-state" {% if reports.shown %}hidden{% endif %}>
+    {% if not reports.has_data %}
+      No data yet. Register people and record attendance first.
+    {% else %}
+      No attendance records match the selected date range or name filter.
+    {% endif %}
+  </div>
+  <div id="reports-records-wrap" class="table-wrap" {% if not reports.shown %}hidden{% endif %}>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="reports-records-body">
+        {% for r in reports.shown %}
+        <tr>
+          <td>{{ r.Name }}</td>
+          <td class="mono">{{ r.Date }}</td>
+          <td class="mono">{{ r.Time }}</td>
+          <td><span class="badge {{ 'badge-late' if r.Status == 'Late' else 'badge-present' }}">{{ r.Status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="two-col-grid fade-in">
+  <div class="card">
+    <div class="card-header">
+      <h2>Summary</h2>
+      <span id="working-days-note" class="helper-note">
+        {% if reports.working_days > 0 %}
+          Based on {{ reports.working_days }} day(s) with any attendance in range.
+        {% endif %}
+      </span>
+    </div>
+    <div id="summary-empty" class="empty-state" {% if reports.summary %}hidden{% endif %}>
+      No records in the selected date range.
+    </div>
+    <div id="summary-wrap" class="table-wrap" {% if not reports.summary %}hidden{% endif %}>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Days Present</th>
+            <th>Days Late</th>
+            <th>Attendance %</th>
+          </tr>
+        </thead>
+        <tbody id="summary-body">
+          {% for row in reports.summary %}
+          <tr>
+            <td>{{ row.Name }}</td>
+            <td class="mono">{{ row.Days_Present }}</td>
+            <td class="mono">{{ row.Days_Late }}</td>
+            <td class="mono">{{ row.Attendance_Pct }}%</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Days Present Chart</h2>
+    </div>
+    <div id="chart-empty" class="empty-state" {% if reports.summary %}hidden{% endif %}>
+      No chart data in the selected date range.
+    </div>
+    <div id="summary-chart" class="bar-chart" {% if not reports.summary %}hidden{% endif %}>
+      {% set max_days = (reports.summary | map(attribute='Days_Present') | max) if reports.summary else 1 %}
+      {% for row in reports.summary %}
+      <div class="bar-row">
+        <div class="bar-label">{{ row.Name }}</div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width: {{ (row.Days_Present / max_days * 100) | round(1) }}%"></div>
+        </div>
+        <div class="bar-val mono">{{ row.Days_Present }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

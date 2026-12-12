@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}SmartAttend AI · Register Face{% endblock %}
+
+{% block content %}
+<div class="page-head fade-in">
+  <div>
+    <h1>Register New Face</h1>
+    <p class="page-sub">Enroll a person into the local face database using your webcam.</p>
+  </div>
+</div>
+
+<section class="two-col-grid fade-in">
+  <div class="card">
+    <h2>Enrollment Form</h2>
+    <p class="helper-note">Models take some seconds to load before the camera window opens.</p>
+
+    <form id="register-form" class="form-stack" novalidate>
+      <label class="field-label" for="register-name">Person Name</label>
+      <input
+        id="register-name"
+        class="text-input"
+        type="text"
+        name="name"
+        placeholder="Enter full name (e.g. Ganesh K)"
+        autocomplete="off"
+      >
+      <div class="btn-row">
+        <button id="register-submit-btn" class="btn btn-primary" type="submit" {% if camera.running %}disabled{% endif %}>
+          Register Face
+        </button>
+        <button id="reg-stop-btn" class="btn btn-danger-outline" type="button" {% if not camera.running %}disabled{% endif %}>
+          Stop Camera
+        </button>
+      </div>
+    </form>
+
+    <div id="register-msg" class="feedback-msg" hidden></div>
+
+    <div id="camera-error-box" class="log-box" {% if camera.status != 'Error' %}hidden{% endif %}>
+      <div class="log-title">Camera Log (Error Output)</div>
+      <pre id="camera-log-pre" class="log-pre">{{ camera.log_tail }}</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Capture Instructions</h2>
+    <ol class="instruction-list">
+      <li>Enter the person's name and click <strong>Register Face</strong>.</li>
+      <li>Click the <strong>Register</strong> camera window when it opens on top.</li>
+      <li>Press <strong>SPACE 5 times</strong> with slightly different head angles (center, left, right, up, down).</li>
+      <li>Press <strong>Q</strong> anytime to quit early.</li>
+    </ol>
+  </div>
+</section>
+{% endblock %}

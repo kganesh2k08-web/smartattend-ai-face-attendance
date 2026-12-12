@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}SmartAttend AI · Attendance{% endblock %}
+
+{% block content %}
+<div class="page-head fade-in">
+  <div>
+    <h1>Live Attendance</h1>
+    <p class="page-sub">{{ overview.today_label }}</p>
+  </div>
+</div>
+
+<section class="card control-card fade-in">
+  <div class="control-head">
+    <div>
+      <h2>Camera Controls</h2>
+      <p class="helper-note">Models take some seconds to load before the camera window opens.</p>
+    </div>
+    <div class="btn-row">
+      <button id="att-start-btn" class="btn btn-primary" type="button" {% if camera.running %}disabled{% endif %}>
+        Start Recognition
+      </button>
+      <button id="att-stop-btn" class="btn btn-danger-outline" type="button" {% if not camera.running %}disabled{% endif %}>
+        Stop Camera
+      </button>
+    </div>
+  </div>
+
+  <div id="att-action-msg" class="feedback-msg" hidden></div>
+
+  <div id="camera-error-box" class="log-box" {% if camera.status != 'Error' %}hidden{% endif %}>
+    <div class="log-title">Camera Log (Error Output)</div>
+    <pre id="camera-log-pre" class="log-pre">{{ camera.log_tail }}</pre>
+  </div>
+</section>
+
+<section class="stats-grid fade-in" aria-label="Today's statistics">
+  <div class="stat-card accent-blue">
+    <div class="stat-label">Registered</div>
+    <div id="stat-registered" class="stat-value">{{ overview.registered }}</div>
+  </div>
+  <div class="stat-card accent-green">
+    <div class="stat-label">Present Today</div>
+    <div id="stat-present" class="stat-value">{{ overview.present_today }}</div>
+  </div>
+  <div class="stat-card accent-amber">
+    <div class="stat-label">Late Today</div>
+    <div id="stat-late" class="stat-value">{{ overview.late_today }}</div>
+  </div>
+  <div class="stat-card accent-red">
+    <div class="stat-label">Absent Today</div>
+    <div id="stat-absent" class="stat-value">{{ overview.absent_today }}</div>
+  </div>
+</section>
+
+<section class="two-col-grid fade-in">
+  <div class="card">
+    <div class="card-header">
+      <h2>Today's Records</h2>
+      <span id="today-records-count" class="count-chip">{{ overview.today_records | length }}</span>
+    </div>
+    <div id="today-records-empty" class="empty-state" {% if overview.today_records %}hidden{% endif %}>
+      {% if not overview.has_data %}
+        No registered people yet. Register a face first, then start recognition.
+      {% else %}
+        No attendance marked today yet.
+      {% endif %}
+    </div>
+    <div id="today-records-wrap" class="table-wrap" {% if not overview.today_records %}hidden{% endif %}>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="today-records-body">
+          {% for r in overview.today_records %}
+          <tr>
+            <td>{{ r.Name }}</td>
+            <td class="mono">{{ r.Time }}</td>
+            <td><span class="badge {{ 'badge-late' if r.Status == 'Late' else 'badge-present' }}">{{ r.Status }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Absent Today</h2>
+      <span id="absent-count" class="count-chip">{{ overview.absent_names | length }}</span>
+    </div>
+    <div id="absent-empty" class="empty-state" {% if overview.absent_names %}hidden{% endif %}>
+      {% if not overview.has_data %}
+        No registered people yet.
+      {% else %}
+        All registered people are present today.
+      {% endif %}
+    </div>
+    <ul id="absent-list" class="absent-list" {% if not overview.absent_names %}hidden{% endif %}>
+      {% for name in overview.absent_names %}
+      <li>{{ name }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endblock %}
